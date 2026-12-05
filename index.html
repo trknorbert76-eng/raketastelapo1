@@ -22,7 +22,7 @@ html, body { margin:0; height:100%; overflow:hidden; background:black; font-fami
 .poemFrame { position:relative; width:min(85vw,1280px,142vh); aspect-ratio:16/9; padding:8px; border-radius:12px; background:#080808; box-shadow:0 22px 60px rgba(0,0,0,.72); }
 #poemVideo { width:100%; height:100%; display:block; border:0; border-radius:6px; background:black; }
 .controls { position:absolute; left:50%; bottom:5vh; transform:translateX(-50%); display:flex; gap:30px; z-index:999; align-items:flex-end; }
-.btnBlock { display:flex; flex-direction:column; align-items:center; gap:8px; }
+.btnBlock { position:relative; display:flex; flex-direction:column; align-items:center; gap:8px; }
 .btnLabel { font-size:18px; letter-spacing:1px; text-shadow:0 0 10px rgba(255,255,255,.6); }
 .img-btn { background:none; border:none; cursor:pointer; padding:0; -webkit-tap-highlight-color:transparent; }
 .img-btn img { width:120px; display:block; height:auto; }
@@ -40,6 +40,9 @@ html, body { margin:0; height:100%; overflow:hidden; background:black; font-fami
 #closeBtn { top:-14px; right:-10px; width:36px; height:36px; line-height:36px; font-size:22px; }
 }
 @keyframes floatBtns { 0%,100% { transform:translateY(-50%) translateY(0px); } 50% { transform:translateY(-50%) translateY(-6px); } }
+#soundIndicator { position:absolute; bottom:calc(100% + 12px); left:50%; transform:translateX(-50%); display:none; font-size:28px; pointer-events:none; filter:drop-shadow(0 0 8px white); animation:soundPulse 1.5s ease-in-out infinite; }
+@keyframes soundPulse { 0%,100% { opacity:.25; } 50% { opacity:1; } }
+@media (prefers-reduced-motion:reduce) { #soundIndicator { animation:none; } }
 </style>
 </head>
 <body>
@@ -48,7 +51,7 @@ html, body { margin:0; height:100%; overflow:hidden; background:black; font-fami
   <video id="walkVideo" src="elsetal.mp4" playsinline preload="auto"></video>
   <video id="snowMoodVideo" src="hanghoeses.mp4" loop playsinline preload="auto"></video>
   <div class="controls">
-    <div class="btnBlock"><div class="btnLabel">Hangulat</div><button class="img-btn" id="moodBtn"><img src="hangulatgomb.png" alt="Hangulat"></button></div>
+    <div class="btnBlock"><div id="soundIndicator" role="img" aria-label="Hangélmény">🔊</div><div class="btnLabel">Hangulat</div><button class="img-btn" id="moodBtn"><img src="hangulatgomb.png" alt="Hangulat"></button></div>
     <div class="btnBlock"><div class="btnLabel">AT1</div><button class="img-btn" id="poem1Btn"><img src="gomb1.png" alt="AT1"></button></div>
     <div class="btnBlock"><div class="btnLabel">AT2</div><button class="img-btn" id="poem2Btn"><img src="gomb2.png" alt="AT2"></button></div>
     <div class="btnBlock"><div class="btnLabel">AT3</div><button class="img-btn" id="rocketBtn"><img src="gomb3.png" alt="AT3"></button></div>
@@ -82,7 +85,16 @@ const poem1Url = "https://player.mediadelivery.net/play/636539/1f122d75-497b-47e
 const poem2Url = "https://player.mediadelivery.net/play/636539/cf139ea7-f2f3-45ca-8ef7-aaa89f19eb4f";
 const at3Url = "https://trknorbert76-eng.github.io/raketastelapo2/";
 let moodActive = false;
+let soundTimer;
+const soundIndicator = document.getElementById("soundIndicator");
+function showSoundIndicator() {
+  clearTimeout(soundTimer);
+  soundIndicator.style.display = "block";
+  soundTimer = setTimeout(() => { soundIndicator.style.display = "none"; }, 15000);
+}
 function stopMood() {
+  clearTimeout(soundTimer);
+  soundIndicator.style.display = "none";
   moodActive = false;
   walkVideo.pause(); snowVideo.pause();
   walkVideo.currentTime = 0; snowVideo.currentTime = 0;
@@ -103,6 +115,7 @@ moodBtn.onclick = async () => {
   count("hangulat");
   if (!moodActive) {
     moodActive = true;
+    showSoundIndicator();
     walkVideo.style.display = "block"; snowVideo.style.display = "block";
     snowVideo.volume = 0.5;
     try { await walkVideo.play(); } catch(e) {}
